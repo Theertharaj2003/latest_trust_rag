@@ -1,6 +1,27 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const state = { scans: [], queries: 0, lastQuery: null, health: null };
+const THEME_KEY = 'trustrag_theme';
+function applyTheme(theme) {
+  if (theme) document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  const dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  const label = $('#themeLabel');
+  const button = $('#themeSwitch');
+  if (label) label.textContent = dark ? 'Dark' : 'Light';
+  if (button) {
+    button.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+    const icon = button.querySelector('.theme-switch-icon');
+    if (icon) icon.textContent = dark ? '☾' : '☼';
+  }
+}
+const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
+applyTheme(savedTheme);
+$('#themeSwitch')?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+});
 const esc = (value='') => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pct = n => `${Math.round((Number(n)||0)*100)}%`;
 function toast(message, kind='') { const node=document.createElement('div'); node.className=`toast ${kind}`; node.textContent=message; $('#toastRegion').append(node); setTimeout(()=>node.remove(),4300); }
